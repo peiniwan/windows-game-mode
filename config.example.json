@@ -1,0 +1,39 @@
+{
+  "games": [
+    {
+      "name": "Red Dead Redemption 2",
+      "process": "RDR2",
+      "exe": "D:\\Games\\Red Dead Redemption 2\\RDR2.exe"
+    }
+  ],
+  "power": {
+    "highPerfPlan": "",
+    "unlockBoost": true,
+    "boostMode": 2,
+    "maxState": 100,
+    "onExit": "saver",
+    "saverPlan": "",
+    "customPlan": "",
+    "autoCreateSaverPlan": true
+  },
+  "virtualDisplay": {
+    "instanceId": ""
+  },
+  "gpuPreference": {
+    "enable": false,
+    "value": "GpuPreference=2;"
+  },
+  "killProcesses": [],
+  "autoSwitch": {
+    "taskName": "GameModeAuto",
+    "exitGraceSeconds": 180,
+    "idleTimeoutHours": 6
+  },
+  "perfSampling": {
+    "enabled": true,
+    "intervalSeconds": 5,
+    "idleIntervalSeconds": 60,
+    "baseClockMHz": 0,
+    "vramMinMB": 0
+  }
+}

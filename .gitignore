@@ -1,0 +1,7 @@
+config.json
+state.json
+gamemode.log
+perf/
+perf.stop
+perf.last.txt
+*.bak
