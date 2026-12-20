@@ -36,11 +36,13 @@
 
 **1. 下载**
 
-到 [Releases](https://github.com/peiniwan/windows-game-mode/releases/latest) 下载 `windows-game-mode-v1.0.0.zip` 解压到任意目录，或者 `git clone` 本仓库。
+到 [Releases](https://github.com/peiniwan/windows-game-mode/releases/latest) 下载最新的 `windows-game-mode-v*.zip` 解压到任意目录，或者 `git clone` 本仓库。
 
-**2. 配置**
+**2. 扫描游戏**
 
-把 `config.example.json` 复制为 `config.json`，至少改 `games`：
+双击 `扫描游戏.bat`：自动扫描 Steam / Epic / GOG 里已安装的游戏，把找到的 `name` / `process` / `exe` 写进 `config.json`（已有的保留，只追加新发现的，重复运行不会重复添加）。
+
+扫出来的名单可以在 `config.json` 里增删。不想用扫描，就把 `config.example.json` 复制为 `config.json` 手写 `games`：
 
 ```json
 {
@@ -58,6 +60,7 @@
 | 入口 | 作用 |
 |---|---|
 | `查看状态.bat` | 看当前模式、电源计划、配置是否读到 |
+| `扫描游戏.bat` | 扫描 Steam / Epic / GOG 已安装游戏并写入 `config.json` |
 | `开游戏模式.bat` / `关游戏模式.bat` | 手动开 / 关（开完再启动游戏，零延迟） |
 | `安装自动切换.bat` | 注册每分钟自检的计划任务（弹 UAC）；之后开游戏自动切、退游戏自动跳 |
 | `卸载自动切换.bat` | 删除计划任务并还原 |
@@ -160,6 +163,8 @@
 - **杀毒软件报毒？** 脚本会调用 `powercfg`、`Get-PnpDevice`、注册计划任务，都属正常系统操作；全部源码可读，没有编译二进制。
 - **游戏启动器也算游戏进程吗？** 把启动器的进程名加进 `games` 即可（比如 Rockstar 的 `PlayRDR2`）。
 - **节能计划在我系统里看不到？** Windows 10/11 默认隐藏了「节能」计划，本工具会在需要时用 `powercfg /duplicatescheme` 从内置模板创建一个。
+- **重启后还生效吗？** 生效。`config.json` 和计划任务都存在硬盘上；计划任务登录时自动启动、之后每分钟检查一次。开机时如果发现上次游戏模式没关，会先把遗留状态清掉。
+- **扫描能识别哪些平台？扫错了怎么办？** Steam（注册表 + 全部库目录的 `appmanifest_*.acf`）、Epic（`*.item` 清单）、GOG（注册表）。主 exe 取游戏目录里最大的可执行文件，会跳过 redist、directx、support、engine、launcher、installer 这类噪音。个别游戏有多个启动 exe（比如 DX11 / DX12 各一个），扫错了直接改 `config.json` 里那条的 `process` / `exe`。
 
 ## 目录结构
 
@@ -171,6 +176,7 @@ Install-Auto.ps1      注册计划任务（无窗口，wscript + VBS）
 Uninstall-Auto.ps1    卸载计划任务并还原
 Run-Auto.vbs          无窗口启动 GameMode.ps1 -Auto
 config.example.json   配置模板
+Scan-Games.ps1        扫描本机已安装的游戏并写入 config.json
 docs/                 README 截图
 *.bat                 双击入口（GBK 编码，中文 Windows 用）
 ```

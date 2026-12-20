@@ -33,6 +33,32 @@ if (Test-Path $cfgPath) {
 
 if (-not (Test-Path $ps1)) { throw "找不到 GameMode.ps1: $ps1" }
 
+# 如果 config.json 不存在或 games 为空，先自动扫一遍本机游戏
+$cfgPath = Join-Path $Root 'config.json'
+$needScan = $true
+if (Test-Path $cfgPath) {
+    try {
+        $tmpCfg = Get-Content $cfgPath -Raw -Encoding UTF8 | ConvertFrom-Json
+        if (@($tmpCfg.games | Where-Object { $_ -and $_.process }).Count -gt 0) { $needScan = $false }
+    } catch {}
+}
+if ($needScan) {
+    $scanner = Join-Path $Root 'Scan-Games.ps1'
+    if (Test-Path $scanner) {
+        Write-Host ''
+        Write-Host '  还没有配置游戏，先扫描本机已安装的游戏...' -ForegroundColor Cyan
+        & $scanner
+        try { $tmpCfg = Get-Content $cfgPath -Raw -Encoding UTF8 | ConvertFrom-Json } catch { $tmpCfg = $null }
+        if (-not $tmpCfg -or @($tmpCfg.games | Where-Object { $_ -and $_.process }).Count -eq 0) {
+            Write-Host ''
+            Write-Host '  [错误] 没有扫描到游戏，config.json 里也没有配置 games。' -ForegroundColor Red
+            Write-Host '         请手动编辑 config.json 的 games，再运行本脚本。' -ForegroundColor Yellow
+            Write-Host ''
+            exit 1
+        }
+    }
+}
+
 # 用 wscript.exe 跑 VBS 中转，样式 0 隐藏窗口。
 # 直接让任务执行 powershell.exe 的话，Win10 下 Interactive 类型每次都会闪一个 conhost 黑框，
 # -WindowStyle Hidden 压不住（那个参数只隐藏 PowerShell 自己的窗口，压不住 conhost 的创建）。
