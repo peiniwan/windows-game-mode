@@ -5,3 +5,4 @@ perf/
 perf.stop
 perf.last.txt
 *.bak
+local/
